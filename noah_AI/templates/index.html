@@ -1,0 +1,70 @@
+<!--templates/index.html - NOAH's face -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>NOAH - AI Core</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="container">
+        <h1>N.O.A.H</h1>
+        <p id="status">Initializing neural network...</p>
+
+        <!-- glowing sphere -->
+         <div class="sphere-container">
+            <div class="core"></div>
+            <div class="orbit orbit-1"></div>
+            <div class="orbit orbit-2"></div>
+            <div class="orbit orbit-3"></div>
+            <div class="orbit orbit-4"></div>
+            <div class="orbit orbit-5"></div>
+            <div class="orbit orbit-6"></div>
+            <div class="orbit orbit-7"></div>
+            <div class="orbit orbit-8"></div>
+            <div class="orbit orbit-9"></div>
+            <div class="orbit orbit-10"></div>
+         </div>
+    
+        <!-- chat box -->
+        <div id="chat"></div>
+
+        <!-- input -->
+        <input type="text" id="userInput" placeholder="say something..." />
+        <button onclick="send()">send</button>
+        
+        <!-- script -->
+         <script>
+            function send() {
+                const input = document.getElementById("userInput");
+                const message = input.value;
+                if (!message) return;
+
+                // show user message
+                addMessage("user", message);
+                input.value ="";
+
+                //ask NOAH
+                fetch("/ask", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json" },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    addMessage("noah", data.reply);
+                });
+            }
+
+            function addMessage(sender, text) {
+                const chat = document.getElementById("chat");
+                const bubble = document.createElement("div");
+                bubble.className = `bubble ${sender}`;
+                bubble.innerText = text;
+                chat.appendChild(bubble);
+                chat.scrollTop = chat.scrollHeight;
+            }
+         </script>
+    </div>
+</body>
+</html>
